@@ -136,31 +136,54 @@
     updateTopStats();
   }
 
+  const REVIEW_INTERVALS = [0, 10 * 60e3, 6 * 3600e3, 48 * 3600e3, 7 * 86400e3];
+
   function recordResult(id, isOk, silent = false) {
-    if (!state.mastery[id]) state.mastery[id] = { ok: 0, bad: 0, box: 0 };
+    if (!state.mastery[id]) state.mastery[id] = { ok: 0, bad: 0, box: 0, nextReview: 0 };
     const m = state.mastery[id];
+    const now = Date.now();
+    m.lastSeen = now;
     if (isOk) {
       m.ok += 1;
-      m.box = Math.min(3, m.box + 1);
+      m.box = Math.min(4, (m.box || 0) + 1);
+      m.nextReview = now + REVIEW_INTERVALS[m.box];
       state.streak += 1;
       if (!silent) playSound('ok');
     } else {
       m.bad += 1;
-      m.box = Math.max(0, m.box - 1);
+      m.box = 0;
+      m.nextReview = now;
       state.streak = 0;
       if (!silent) playSound('bad');
     }
     saveState();
   }
 
+  function isDueForReview(id) {
+    const m = state.mastery[id];
+    if (!m) return false;
+    if (m.box === 0 && m.bad > 0) return true;
+    return typeof m.nextReview === 'number' && m.nextReview <= Date.now();
+  }
+
   function getStats() {
     const abbrTotal = DATA.abbreviations.length;
     const recTotal = DATA.recipes.length;
-    let abbrDone = 0, recDone = 0;
-    DATA.abbreviations.forEach(a => { if (state.mastery[a.id] && state.mastery[a.id].box >= 2) abbrDone++; });
-    DATA.recipes.forEach(r => { if (state.mastery[r.id] && state.mastery[r.id].box >= 2) recDone++; });
+    let abbrDone = 0, recDone = 0, abbrDue = 0, recDue = 0, seenAny = 0;
+    DATA.abbreviations.forEach(a => {
+      const m = state.mastery[a.id];
+      if (m) seenAny++;
+      if (m && m.box >= 2) abbrDone++;
+      if (isDueForReview(a.id)) abbrDue++;
+    });
+    DATA.recipes.forEach(r => {
+      const m = state.mastery[r.id];
+      if (m) seenAny++;
+      if (m && m.box >= 2) recDone++;
+      if (isDueForReview(r.id)) recDue++;
+    });
     const totalPct = Math.round(((abbrDone + recDone) / (abbrTotal + recTotal)) * 100);
-    return { abbrDone, abbrTotal, recDone, recTotal, totalPct };
+    return { abbrDone, abbrTotal, recDone, recTotal, abbrDue, recDue, dueTotal: abbrDue + recDue, seenAny, totalPct };
   }
 
   function updateTopStats() {
@@ -235,10 +258,17 @@
   }
 
   function pickWeighted(items) {
+    const now = Date.now();
     const pool = [];
     items.forEach(item => {
       const m = state.mastery[item.id];
-      const w = !m ? 4 : m.box === 0 ? 6 : m.box === 1 ? 3 : 1;
+      let w = 4;
+      if (m) {
+        if (m.box === 0 && m.bad > 0) w = 10;
+        else if (typeof m.nextReview === 'number' && m.nextReview <= now) w = 7;
+        else if (m.box === 1) w = 3;
+        else w = 1;
+      }
       for (let i = 0; i < w; i++) pool.push(item);
     });
     return pool[Math.floor(Math.random() * pool.length)];
@@ -249,7 +279,12 @@
 
   function renderHub() {
     const st = getStats();
-    const firstTime = st.abbrDone === 0 && st.recDone === 0;
+    const firstTime = st.seenAny === 0;
+    const ctaText = firstTime
+      ? 'Начать с шага 1: 7 правил'
+      : st.dueTotal > 0
+        ? `Повторить сейчас (${st.dueTotal})`
+        : 'Продолжить обучение';
 
     root.innerHTML = `
       <section class="hero-clean">
@@ -263,11 +298,11 @@
         <h1>Выучи холодный бар и трекер по шагам</h1>
         <p class="hero-lead">
           Здесь собраны все 39 рецептов холодного бара (400 мл) и 86 сокращений трекера.
-          Просто иди сверху вниз по 4 шагам — ничего лишнего.
+          Прогресс сохраняется сам — система подбирает то, что пора повторить.
         </p>
         <div class="hero-bar-row">
           <button class="btn btn-white" id="heroMainCta" type="button">
-            ${firstTime ? 'Начать с шага 1: 7 правил' : 'Продолжить обучение'} ${ico('arrowRight', 16)}
+            ${ctaText} ${ico('arrowRight', 16)}
           </button>
           <span class="hero-stat-inline">Выучено: ${st.recDone}/${st.recTotal} напитков · ${st.abbrDone}/${st.abbrTotal} кодов</span>
         </div>
@@ -328,11 +363,26 @@
 
       <div class="future-strip">
         <span><b>Скоро добавим в обучение:</b> Горячий бар (S / M / L) · Витрина и таймеры разогрева</span>
-        <span>v1.0 · Холодный бар и трекер</span>
+        ${st.seenAny > 0 ? `<button class="btn btn-sm" id="resetProgressBtn" type="button" style="height:30px;font-size:12px;">Сбросить прогресс</button>` : '<span>Холодный бар и трекер</span>'}
       </div>
     `;
 
-    document.getElementById('heroMainCta').onclick = () => firstTime ? navigate('guides') : navigate('cold', 'roadmap');
+    document.getElementById('heroMainCta').onclick = () => {
+      if (firstTime) return navigate('guides');
+      if (st.abbrDue > 0) { quizFilter = 'weak'; buildQuizQuestion(); return navigate('abbr', 'quiz'); }
+      if (st.recDue > 0) { builderGroup = 'all'; startBuilder(); return navigate('cold', 'builder'); }
+      return navigate('cold', 'roadmap');
+    };
+    const resetBtn = document.getElementById('resetProgressBtn');
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        if (confirm('Сбросить весь сохранённый прогресс?')) {
+          state = structuredClone(defaultState);
+          saveState();
+          renderHub();
+        }
+      };
+    }
     document.getElementById('step1').onclick = () => navigate('guides');
     document.getElementById('step2').onclick = () => navigate('abbr', 'quiz');
     document.getElementById('step3').onclick = () => navigate('cold', 'roadmap');
@@ -685,7 +735,8 @@
     let pool = DATA.abbreviations;
     if (quizTwinPool) pool = DATA.abbreviations.filter(a => quizTwinPool.includes(a.id));
     else if (quizFilter === 'weak') {
-      const weak = pool.filter(a => !state.mastery[a.id] || state.mastery[a.id].box < 2 || state.mastery[a.id].bad > 0);
+      const due = pool.filter(a => isDueForReview(a.id));
+      const weak = due.length >= 4 ? due : pool.filter(a => !state.mastery[a.id] || state.mastery[a.id].box < 2 || state.mastery[a.id].bad > 0);
       pool = weak.length >= 4 ? weak : pool;
     } else if (quizFilter !== 'all') pool = pool.filter(a => a.cat === quizFilter);
 

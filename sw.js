@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drinkit-learning-v4';
+const CACHE_NAME = 'drinkit-learning-v5';
 const ASSETS = [
   './',
   './index.html',
