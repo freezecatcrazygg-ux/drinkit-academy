@@ -1230,9 +1230,9 @@
         <div class="a2hs-sheet">
           <div class="a2hs-handle"></div>
           <div class="a2hs-head">
-            <img class="a2hs-app-icon" src="assets/apple-touch-icon.png" alt="Дринкит" width="56" height="56" />
+            <img class="a2hs-app-icon" src="assets/apple-touch-icon.png" alt="Дринкит Обучение" width="56" height="56" />
             <div>
-              <div class="a2hs-title">Установить «Дринкит»</div>
+              <div class="a2hs-title">Установить «Дринкит Обучение»</div>
               <div class="a2hs-sub">Откроется на весь экран и будет работать без интернета</div>
             </div>
           </div>
