@@ -1186,4 +1186,115 @@
   mountChrome();
   updateTopStats();
   render();
+
+  const A2HS_KEY = 'drinkit_a2hs_dismissed';
+  let deferredInstallPrompt = null;
+
+  const isStandalone = () =>
+    window.navigator.standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches;
+
+  const isIos = () =>
+    /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  const isSafari = () =>
+    /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+
+  const installBtn = document.getElementById('btnInstall');
+  installBtn.innerHTML = ico('installApp', 17);
+  if (isStandalone()) installBtn.classList.add('btn-hidden');
+
+  function closeInstallSheet(remember = true) {
+    const mount = document.getElementById('a2hsMount');
+    if (mount) mount.innerHTML = '';
+    if (remember) {
+      try { localStorage.setItem(A2HS_KEY, '1'); } catch (_) {}
+    }
+  }
+
+  function openInstallSheet() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.finally(() => {
+        deferredInstallPrompt = null;
+      });
+      return;
+    }
+
+    const ios = isIos();
+    const safari = isSafari();
+    const mount = document.getElementById('a2hsMount');
+    mount.innerHTML = `
+      <div class="a2hs-backdrop" id="a2hsBackdrop" role="dialog" aria-modal="true" aria-label="Добавить на экран Домой">
+        <div class="a2hs-sheet">
+          <div class="a2hs-handle"></div>
+          <div class="a2hs-head">
+            <img class="a2hs-app-icon" src="assets/apple-touch-icon.png" alt="Дринкит" width="56" height="56" />
+            <div>
+              <div class="a2hs-title">Установить «Дринкит»</div>
+              <div class="a2hs-sub">Откроется на весь экран и будет работать без интернета</div>
+            </div>
+          </div>
+
+          <div class="a2hs-steps">
+            ${ios && !safari ? `
+              <div class="a2hs-step">
+                <span class="a2hs-ios-ico">${ico('iosShare', 19)}</span>
+                <span>Откройте эту ссылку в <b>Safari</b> — на iPhone установка работает через Safari</span>
+              </div>
+            ` : `
+              <div class="a2hs-step">
+                <span class="a2hs-ios-ico">${ico('iosShare', 19)}</span>
+                <span>Нажмите <b>«Поделиться»</b> на панели Safari внизу экрана</span>
+              </div>
+              <div class="a2hs-step">
+                <span class="a2hs-ios-ico dark">${ico('iosAddHome', 19)}</span>
+                <span>Пролистайте вниз и выберите <b>«На экран „Домой“»</b></span>
+              </div>
+            `}
+          </div>
+
+          <div class="a2hs-actions">
+            <button class="btn btn-cobalt" id="a2hsCloseBtn" type="button">Понятно</button>
+          </div>
+          ${ios && safari ? '<div class="a2hs-arrow"></div>' : ''}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('a2hsCloseBtn').onclick = () => closeInstallSheet(true);
+    document.getElementById('a2hsBackdrop').onclick = (e) => {
+      if (e.target.id === 'a2hsBackdrop') closeInstallSheet(true);
+    };
+  }
+
+  installBtn.onclick = () => {
+    playSound('tap');
+    openInstallSheet();
+  };
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn.classList.remove('btn-hidden');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installBtn.classList.add('btn-hidden');
+    closeInstallSheet(true);
+  });
+
+  if (isIos() && !isStandalone()) {
+    let dismissed = false;
+    try { dismissed = localStorage.getItem(A2HS_KEY) === '1'; } catch (_) {}
+    if (!dismissed) {
+      setTimeout(() => openInstallSheet(), 1200);
+    }
+  }
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 })();

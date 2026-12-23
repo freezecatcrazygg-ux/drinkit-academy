@@ -58,7 +58,10 @@ window.DRINKIT_ICONS = (function () {
     flame: `<path ${BASE} d="M12 3C12 3 17.5 7.5 17.5 13A5.5 5.5 0 0 1 6.5 13C6.5 10.2 8.2 7.8 9.2 6.8C9.2 8.5 10.4 9.5 11.2 9.5C11.2 7.2 12 3 12 3Z"/>`,
     target: `<circle ${BASE} cx="12" cy="12" r="8.5"/><circle ${BASE} cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>`,
     search: `<circle ${BASE} cx="11" cy="11" r="7"/><path ${BASE} d="M20 20L16.2 16.2"/>`,
-    stir: `<path ${BASE} d="M12 3C16.5 3 20 6 20 10C20 14 16.5 17 12 17C8.5 17 6 14.8 6 12C6 9.8 7.8 8 10 8C11.8 8 13 9.2 13 10.8"/>`
+    stir: `<path ${BASE} d="M12 3C16.5 3 20 6 20 10C20 14 16.5 17 12 17C8.5 17 6 14.8 6 12C6 9.8 7.8 8 10 8C11.8 8 13 9.2 13 10.8"/>`,
+    iosShare: `<path ${BASE} d="M12 3V15M12 3L8 7M12 3L16 7"/><path ${BASE} d="M5 11V18.5A2.5 2.5 0 0 0 7.5 21H16.5A2.5 2.5 0 0 0 19 18.5V11"/>`,
+    iosAddHome: `<rect ${BASE} x="3.5" y="3.5" width="17" height="17" rx="4"/><path ${BASE} d="M12 8V16M8 12H16"/>`,
+    installApp: `<path ${BASE} d="M12 3V14M12 14L8 10M12 14L16 10"/><path ${BASE} d="M5 17V18.5A2.5 2.5 0 0 0 7.5 21H16.5A2.5 2.5 0 0 0 19 18.5V17"/>`
   };
 
   return function icon(name, size = 18, cls = '') {
