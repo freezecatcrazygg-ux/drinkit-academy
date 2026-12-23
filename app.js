@@ -253,8 +253,13 @@
 
     root.innerHTML = `
       <section class="hero-clean">
-        <div class="hero-watermark">${logos.mark(210, '#FFFFFF')}</div>
-        <div style="position:relative;z-index:2;">${logos.lockup(26, '#FFFFFF')}</div>
+        <div class="hero-watermark">${logos.learningMark(220, '#FFFFFF')}</div>
+        <div class="hero-brand-row">
+          ${logos.lockup(24, '#FFFFFF')}
+          <span class="hero-brand-divider"></span>
+          <span class="hero-brand-label">обучение</span>
+          <span class="hero-unofficial">неофициальный тренажёр</span>
+        </div>
         <h1>Выучи холодный бар и трекер по шагам</h1>
         <p class="hero-lead">
           Здесь собраны все 39 рецептов холодного бара (400 мл) и 86 сокращений трекера.
@@ -469,7 +474,7 @@
             <div style="font-size:18px;font-weight:700;text-align:center;">${bs.recipe.name}</div>
 
             <div class="cup-visual">
-              <div class="cup-watermark">${logos.mark(82, 'currentColor')}</div>
+              <div class="cup-watermark">${logos.learningMark(96, 'currentColor')}</div>
               <div class="cup-line rim">каёмка</div>
               <div class="cup-line l3">3 линия</div>
               <div class="cup-line l2">2 линия</div>
@@ -1230,7 +1235,7 @@
         <div class="a2hs-sheet">
           <div class="a2hs-handle"></div>
           <div class="a2hs-head">
-            <img class="a2hs-app-icon" src="assets/apple-touch-icon.png" alt="Дринкит Обучение" width="56" height="56" />
+            <img class="a2hs-app-icon" src="assets/apple-touch-icon-v2.png" alt="Дринкит Обучение" width="56" height="56" />
             <div>
               <div class="a2hs-title">Установить «Дринкит Обучение»</div>
               <div class="a2hs-sub">Откроется на весь экран и будет работать без интернета</div>

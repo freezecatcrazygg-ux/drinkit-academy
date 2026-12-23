@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drinkit-learning-v3';
+const CACHE_NAME = 'drinkit-learning-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,10 +7,10 @@ const ASSETS = [
   './data.js',
   './app.js',
   './manifest.webmanifest',
-  './assets/favicon.svg',
-  './assets/apple-touch-icon.png',
-  './assets/icon-192.png',
-  './assets/icon-512.png'
+  './assets/favicon-v2.svg',
+  './assets/apple-touch-icon-v2.png',
+  './assets/icon-192-v2.png',
+  './assets/icon-512-v2.png'
 ];
 
 self.addEventListener('install', (event) => {

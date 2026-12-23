@@ -1,7 +1,7 @@
 {
   "name": "Дринкит Обучение",
   "short_name": "Дринкит Обучение",
-  "description": "Холодный бар 400 мл и карта сокращений трекера Дринкит",
+  "description": "Неофициальный тренажёр для стажёров Дринкита: холодный бар 400 мл и сокращения трекера",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,13 +11,13 @@
   "lang": "ru",
   "icons": [
     {
-      "src": "assets/icon-192.png",
+      "src": "assets/icon-192-v2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/icon-512.png",
+      "src": "assets/icon-512-v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
